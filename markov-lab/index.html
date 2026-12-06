@@ -96,6 +96,7 @@ h1 { font-size: 18px; margin: 0; font-weight: 700; }
 #busy { font-size: 14px; color: var(--accent); padding-left: 12px; }
 #add-status:not(:empty) { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 #add-status button { min-height: 30px; padding: 2px 10px; margin: 4px 6px 0 0; }
+#add-status progress { margin: 0 10px; vertical-align: middle; }
 progress { width: 240px; vertical-align: middle; margin-left: 8px; accent-color: var(--accent); }
 
 nav {
@@ -270,12 +271,17 @@ body.resizing { cursor: col-resize; user-select: none; }
     </div>
     <div class="add-option">
       <strong>Pull an artist from the Genius dataset</strong>
+      <div id="zip-pick" hidden style="display:flex;flex-direction:column;gap:6px">
+        <span class="hint">First pick your copy of <code>song_lyrics.zip</code> (3 GB) from the
+          <a href="https://www.kaggle.com/datasets/carlosgdcj/genius-song-lyrics-with-language-information"
+             target="_blank" rel="noopener">Genius dataset on Kaggle</a>. Your browser reads it from your computer;
+          it isn't uploaded anywhere.</span>
+        <input type="file" id="zip-file" accept=".zip,application/zip" aria-label="The Genius dataset zip file">
+      </div>
       <form id="add-form" class="toolbar" style="gap:6px">
         <input id="add-name" placeholder="Artist name" aria-label="Artist name" size="20">
         <button id="add-btn">Add</button>
       </form>
-      <span class="hint" id="extract-off" hidden>Not available here. This needs the 3 GB Genius lyrics file, which only the
-        local version of this app can read. If you have an artist file, upload it instead.</span>
     </div>
   </div>
   <div id="add-status" aria-live="polite"></div>
@@ -410,7 +416,7 @@ let MODE = "local";
 let py = null;           // Pyodide, in the web version
 let handleJson = null;   // engine.handle_json, in the web version
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
-const EXTRACT_OFF = "Pulling artists from the Genius dataset only works in the local version.";
+const EXTRACT_OFF = "On the web, pulling an artist from the Genius dataset reads your own copy of the zip file.";
 const SLOW_ROUTES = new Set(["lyrics", "chain", "generate", "upload"]);
 
 async function api(url, body) {
@@ -595,7 +601,19 @@ async function loadStats() {
 }
 state.statsRun = 0;
 
+function showSuggestions(name, suggestions) {
+  const status = $("add-status");
+  status.replaceChildren(`${name} isn't in the dataset.`);
+  if (suggestions.length) {
+    status.append(" Did you mean:", el("br"));
+    for (const suggestion of suggestions) {
+      status.append(el("button", { type: "button", text: suggestion, onclick: () => addArtist(suggestion) }));
+    }
+  }
+}
+
 async function addArtist(name) {
+  if (MODE === "web") return addArtistFromZip(name);
   const status = $("add-status");
   status.textContent = `Checking the artist index for ${name}…`;
   $("add-btn").disabled = true;
@@ -603,13 +621,7 @@ async function addArtist(name) {
   try {
     const data = await api("/api/extract", { artist: name });
     if (data.status === "not_found") {
-      status.replaceChildren(`${name} isn't in the dataset.`);
-      if (data.suggestions.length) {
-        status.append(" Did you mean:", el("br"));
-        for (const suggestion of data.suggestions) {
-          status.append(el("button", { type: "button", text: suggestion, onclick: () => addArtist(suggestion) }));
-        }
-      }
+      showSuggestions(name, data.suggestions);
     } else if (data.status === "exists") {
       status.textContent = "";
       $("add-name").value = "";
@@ -656,6 +668,87 @@ function watchExtraction(artist) {
       status.textContent = error.message;
     }
   }, 1000);
+}
+
+// ---------- The Genius zip, in the web version ----------
+// genius_zip.js reads the visitor's own copy of song_lyrics.zip in a background
+// thread (a Web Worker). The artist's songs come back as a CSV, which is then
+// added exactly like an uploaded artist file.
+
+let zipWorker = null;
+let zipFile = null;
+let zipCancel = null;  // rejects the request that's running, if any
+
+function openZip(file) {
+  if (zipWorker) zipWorker.terminate();
+  zipFile = file;
+  zipWorker = new Worker("genius_zip.js");
+  return zipRequest({ type: "open", file });
+}
+
+function zipRequest(message, onProgress) {
+  return new Promise((resolve, reject) => {
+    zipCancel = reject;
+    zipWorker.onmessage = ({ data }) => {
+      if (data.type === "progress") { if (onProgress) onProgress(data.percent); return; }
+      zipCancel = null;
+      if (data.type === "error") reject(new Error(data.message));
+      else resolve(data);
+    };
+    zipWorker.onerror = (event) => {
+      zipCancel = null;
+      reject(new Error(event.message || "Reading the zip file failed."));
+    };
+    zipWorker.postMessage(message);
+  });
+}
+
+function cancelZip() {
+  if (!zipCancel) return;
+  const reject = zipCancel;
+  zipCancel = null;
+  openZip(zipFile).catch(() => {});  // stop the worker; start a fresh one on the same file
+  reject(new Error("Stopped."));
+}
+
+function setZipReady(ready) {
+  $("add-name").disabled = !ready;
+  $("add-btn").disabled = !ready;
+  $("add-name").placeholder = ready ? "Artist name" : "Pick the zip file first";
+}
+
+async function addArtistFromZip(name) {
+  const status = $("add-status");
+  const bar = el("progress", { max: 100, value: 0 });
+  const label = el("span");
+  const show = (percent) => {
+    bar.value = percent;
+    label.textContent = `Reading the Genius dataset for ${name} (a minute or two): ${percent}%`;
+  };
+  show(0);
+  status.replaceChildren(label, bar, el("button", { type: "button", text: "Stop", onclick: cancelZip }));
+  $("add-btn").disabled = true;
+  try {
+    const data = await zipRequest({ type: "find", artist: name }, show);
+    if (data.type === "not_found") { showSuggestions(name, data.suggestions); return; }
+    status.textContent = `Found ${data.songs.toLocaleString()} songs. Adding them…`;
+    const filename = `${data.artist.replaceAll("/", "-")} All Lyrics.csv`;
+    const result = await api("/api/upload", { filename, content: data.csv });
+    const link = el("a", {
+      href: URL.createObjectURL(new Blob([data.csv], { type: "text/csv" })),
+      download: filename,
+      text: `save ${filename}`,
+    });
+    status.replaceChildren(
+      `Added ${result.name} (${data.songs.toLocaleString()} songs). Next visit, you can skip the long read: `,
+      link, " and upload that file instead.");
+    $("add-name").value = "";
+    await selectArtist(result.name);
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    $("add-btn").disabled = false;
+  }
 }
 
 // ---------- Tab 1: lyrics ----------
@@ -1361,6 +1454,24 @@ $("upload-file").addEventListener("change", async (event) => {
   event.target.value = "";
 });
 
+$("zip-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  cancelZip();
+  setZipReady(false);
+  const status = $("add-status");
+  status.textContent = `Opening ${file.name}…`;
+  try {
+    await openZip(file);
+    status.textContent = `Ready: type an artist's name to pull their songs from ${file.name}.`;
+    setZipReady(true);
+    $("add-name").focus();
+  } catch (error) {
+    status.textContent = error.message;
+    event.target.value = "";
+  }
+});
+
 $("add-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const name = $("add-name").value.trim();
@@ -1466,8 +1577,8 @@ $("clear-btn").addEventListener("click", resetGenerate);
     $("upload-note").textContent = MODE === "web"
       ? "Your file stays in this browser. It isn't uploaded anywhere."
       : "It stays in the app until you restart it.";
-    $("add-form").hidden = MODE === "web";
-    $("extract-off").hidden = MODE !== "web";
+    $("zip-pick").hidden = MODE !== "web";
+    if (MODE === "web") setZipReady(false);
     if (MODE === "web") await startPython();
     const [{ words }, { code }] = await Promise.all([api("/api/filter"), api("/api/code")]);
     exactBlock = new Set(words.filter((w) => !w.includes("*")));
