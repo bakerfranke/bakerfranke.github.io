@@ -214,7 +214,7 @@ tr.hit td { background: var(--accent-soft); }
 #code-resizer:hover::after, #code-resizer.dragging::after, #code-resizer:focus-visible::after { background: var(--accent); }
 #code-resizer:focus-visible { outline: none; }
 body.resizing { cursor: col-resize; user-select: none; }
-#output .w.nl { color: var(--ink-3); font-size: 0.8em; padding: 0 1px; }
+#output .w.nl { color: var(--ink-3); font-size: 0.8em; padding: 0 1px; user-select: none; }  /* not copied with the text */
 #temp-val { display: inline-block; width: 2.4em; }
 #code-panel[hidden] { display: none; }
 #code-head { padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
@@ -339,6 +339,7 @@ body.resizing { cursor: col-resize; user-select: none; }
         <button type="button" id="word-btn" title="Run all four stages to add the next word">Add one word</button>
         <button type="button" id="play-btn">Play</button>
         <button type="button" id="clear-btn">Clear</button>
+        <button type="button" id="copy-btn" title="Copy the generated text, with real line breaks instead of ⏎">Copy</button>
         <label class="field" title="Below 1: common tokens win more often. Above 1: the odds even out.">Temperature
           <input id="temp" type="range" min="0.2" max="2" step="0.1" value="1" style="width:130px">
           <output id="temp-val" class="mono" for="temp">1.0</output>
@@ -998,15 +999,61 @@ function renderOutput() {
       nodes.push(el("span", { class: cls + " nl", text: "⏎" }), el("br"));
       return;
     }
-    let shown = token;
-    if (token === "i" || token.startsWith("i'")) shown = "I" + token.slice(1);
-    if (i === 0 || previous === NEWLINE || ".!?".includes(previous)) {
-      shown = shown.charAt(0).toUpperCase() + shown.slice(1);
-    }
-    nodes.push(el("span", { class: cls, text: clean(shown) }));
+    nodes.push(el("span", { class: cls, text: clean(shownToken(i)) }));
   });
   out.replaceChildren(...nodes);
   out.scrollTop = out.scrollHeight;
+}
+
+// A token as it's shown: "i" becomes "I", and lines and sentences start with a capital.
+function shownToken(i) {
+  const token = state.text[i];
+  const previous = state.text[i - 1];
+  let shown = token;
+  if (token === "i" || token.startsWith("i'")) shown = "I" + token.slice(1);
+  if (i === 0 || previous === NEWLINE || ".!?".includes(previous)) {
+    shown = shown.charAt(0).toUpperCase() + shown.slice(1);
+  }
+  return shown;
+}
+
+// The generated text as plain text, laid out the same way: ready to paste
+// anywhere, with real line breaks where the ⏎ tokens are.
+function outputAsText() {
+  let text = "";
+  state.text.forEach((token, i) => {
+    if (token === NEWLINE) { text = text.trimEnd() + "\n"; return; }
+    const previous = state.text[i - 1];
+    if (i > 0 && !PUNCT.includes(token) && previous !== NEWLINE) text += " ";
+    text += clean(shownToken(i));
+  });
+  return text.trim() + "\n";
+}
+
+async function copyOutput() {
+  const button = $("copy-btn");
+  if (!state.text.length) { flash(button, "Nothing to copy"); return; }
+  const text = outputAsText();
+  try {
+    await navigator.clipboard.writeText(text);
+    flash(button, "Copied!");
+  } catch (error) {
+    // Some browsers block the clipboard API; the older way often still works.
+    const box = el("textarea", { value: text, readOnly: true });
+    box.style.cssText = "position:fixed;left:-9999px;top:0";
+    document.body.append(box);
+    box.select();
+    const ok = document.execCommand("copy");
+    box.remove();
+    button.focus();
+    flash(button, ok ? "Copied!" : "Couldn't copy");
+  }
+}
+
+function flash(button, message) {
+  clearTimeout(button.flashTimer);
+  button.textContent = message;
+  button.flashTimer = setTimeout(() => { button.textContent = "Copy"; }, 1500);
 }
 
 function setStage(stage) {
@@ -1599,6 +1646,7 @@ $("step-btn").addEventListener("click", () => advance(false, 650));
 $("word-btn").addEventListener("click", () => advance(true, 650));
 $("play-btn").addEventListener("click", play);
 $("clear-btn").addEventListener("click", resetGenerate);
+$("copy-btn").addEventListener("click", copyOutput);
 
 (async function start() {
   try {
