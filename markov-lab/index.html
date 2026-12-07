@@ -96,6 +96,7 @@ h1 { font-size: 18px; margin: 0; font-weight: 700; }
 #busy { font-size: 14px; color: var(--accent); padding-left: 12px; }
 #add-status:not(:empty) { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 #add-status button { min-height: 30px; padding: 2px 10px; margin: 4px 6px 0 0; }
+#add-status progress { margin: 0 10px; vertical-align: middle; }
 progress { width: 240px; vertical-align: middle; margin-left: 8px; accent-color: var(--accent); }
 
 nav {
@@ -118,6 +119,57 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height:
 .hint { color: var(--ink-3); font-size: 14px; margin: 0; }
 .error { color: var(--danger); font-size: 14px; margin: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+
+/* How it works */
+#panel-how.active { display: block; overflow-y: auto; }
+#how { max-width: 880px; padding-bottom: 60px; }
+#how h2 { margin: 4px 0 6px; font-size: 24px; }
+#how h3 { margin: 34px 0 8px; font-size: 19px; }
+#how p, #how li { max-width: 72ch; }
+#how .lead { font-size: 17px; color: var(--ink-2); }
+#how .box { padding: 14px 16px; margin: 10px 0; }
+#how .toolbar { margin: 8px 0; }
+#how textarea { width: 100%; max-width: 520px; font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.how-tokens { display: flex; flex-wrap: wrap; gap: 4px; }
+.how-tokens .tile { font-size: 15px; transition: background .2s, color .2s; }
+.how-tokens .tile.done { opacity: .55; }
+.how-tokens .tile.key { background: var(--mark); color: var(--mark-ink); font-weight: 700; opacity: 1; }
+.how-tokens .tile.next { background: var(--accent); color: var(--accent-ink); font-weight: 700; opacity: 1; }
+.how-caption { min-height: 48px; margin: 10px 0; font-size: 15px; }
+.how-piles { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; }
+.how-piles .pkey { font-weight: 700; text-align: right; }
+.how-piles .pkey.on { background: var(--mark); color: var(--mark-ink); border-radius: 4px; padding: 0 6px; }
+.how-piles .tile.fresh { animation: drop .5s ease-out; background: var(--accent); color: var(--accent-ink); }
+.how-piles .row-new { animation: flash 1s ease-out; }
+@keyframes drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes flash { from { background: var(--mark); } to { background: transparent; } }
+.how-counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.how-counts .card { padding: 8px 12px; }
+.how-counts .crow { display: grid; grid-template-columns: 60px 1fr 64px; gap: 8px; align-items: center; font-size: 14px; }
+.how-counts .ctrack { height: 10px; background: var(--sunken); border-radius: 5px; overflow: hidden; }
+.how-counts .cbar { height: 100%; background: var(--bar); }
+.how-counts .cval { color: var(--ink-3); text-align: right; }
+#how-diagram { width: 100%; max-width: 760px; height: auto; display: block; }
+#how-diagram .node circle { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#how-diagram .node text { fill: var(--ink); font: 600 14px ui-monospace, Menlo, monospace; text-anchor: middle; dominant-baseline: central; }
+#how-diagram .node.on circle { fill: var(--mark); stroke: var(--ink-2); }
+#how-diagram .node.on text { fill: var(--mark-ink); }
+#how-diagram .edge path { fill: none; stroke: var(--bar); stroke-width: 1.5; }
+#how-diagram .edge text { fill: var(--ink-3); font: 12px -apple-system, sans-serif; text-anchor: middle; dominant-baseline: central;
+  paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+#how-diagram .edge.on path { stroke: var(--accent); stroke-width: 3; }
+#how-diagram .edge.on text { fill: var(--accent); font-weight: 700; }
+#how-diagram .arrow { fill: var(--bar); }
+#how-diagram .arrow.on { fill: var(--accent); }
+.how-walk-pile { min-height: 30px; }
+.how-walk-pile .tile.scan { outline: 2px solid var(--accent); outline-offset: -1px; }
+.how-walk-pile .tile.picked { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.how-output { min-height: 60px; padding: 10px 14px; font-size: 16px; }
+.how-output .new { background: var(--accent); color: var(--accent-ink); border-radius: 3px; padding: 0 2px; }
+#how table { border-collapse: collapse; font-size: 15px; margin: 8px 0; }
+#how th, #how td { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+#how th { color: var(--ink-2); font-weight: 600; }
 
 /* Lyrics */
 #panel-lyrics.active { flex-direction: row; }
@@ -213,7 +265,7 @@ tr.hit td { background: var(--accent-soft); }
 #code-resizer:hover::after, #code-resizer.dragging::after, #code-resizer:focus-visible::after { background: var(--accent); }
 #code-resizer:focus-visible { outline: none; }
 body.resizing { cursor: col-resize; user-select: none; }
-#output .w.nl { color: var(--ink-3); font-size: 0.8em; padding: 0 1px; }
+#output .w.nl { color: var(--ink-3); font-size: 0.8em; padding: 0 1px; user-select: none; }  /* not copied with the text */
 #temp-val { display: inline-block; width: 2.4em; }
 #code-panel[hidden] { display: none; }
 #code-head { padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
@@ -270,12 +322,17 @@ body.resizing { cursor: col-resize; user-select: none; }
     </div>
     <div class="add-option">
       <strong>Pull an artist from the Genius dataset</strong>
+      <div id="zip-pick" hidden style="display:flex;flex-direction:column;gap:6px">
+        <span class="hint">First pick your copy of <code>song_lyrics.zip</code> (3 GB) from the
+          <a href="https://www.kaggle.com/datasets/carlosgdcj/genius-song-lyrics-with-language-information"
+             target="_blank" rel="noopener">Genius dataset on Kaggle</a>. Your browser reads it from your computer;
+          it isn't uploaded anywhere.</span>
+        <input type="file" id="zip-file" accept=".zip,application/zip" aria-label="The Genius dataset zip file">
+      </div>
       <form id="add-form" class="toolbar" style="gap:6px">
         <input id="add-name" placeholder="Artist name" aria-label="Artist name" size="20">
         <button id="add-btn">Add</button>
       </form>
-      <span class="hint" id="extract-off" hidden>Not available here. This needs the 3 GB Genius lyrics file, which only the
-        local version of this app can read. If you have an artist file, upload it instead.</span>
     </div>
   </div>
   <div id="add-status" aria-live="polite"></div>
@@ -285,6 +342,7 @@ body.resizing { cursor: col-resize; user-select: none; }
   <button role="tab" data-tab="lyrics" aria-selected="false">1. Text</button>
   <button role="tab" data-tab="chain" aria-selected="false">2. Chain</button>
   <button role="tab" data-tab="generate" aria-selected="false">3. Generate</button>
+  <button role="tab" data-tab="how" aria-selected="false">How it works</button>
   <span id="stats"></span>
   <span id="busy" hidden>Working…</span>
 </nav>
@@ -329,9 +387,11 @@ body.resizing { cursor: col-resize; user-select: none; }
         <label class="field" title="A token is a word, a punctuation mark, or a line break (⏎)">Tokens <input id="n" type="number" min="1" max="2000" value="60" style="width:84px"></label>
         <label class="field">Start with <input id="start" placeholder="random" size="14"></label>
         <button class="primary" id="gen-btn">Generate</button>
-        <button type="button" id="step-btn">Step</button>
+        <button type="button" id="step-btn" title="Go to the next of the four stages below, one at a time">Step</button>
+        <button type="button" id="word-btn" title="Run all four stages to add the next word">Add one word</button>
         <button type="button" id="play-btn">Play</button>
         <button type="button" id="clear-btn">Clear</button>
+        <button type="button" id="copy-btn" title="Copy the generated text, with real line breaks instead of ⏎">Copy</button>
         <label class="field" title="Below 1: common tokens win more often. Above 1: the odds even out.">Temperature
           <input id="temp" type="range" min="0.2" max="2" step="0.1" value="1" style="width:130px">
           <output id="temp-val" class="mono" for="temp">1.0</output>
@@ -348,7 +408,7 @@ body.resizing { cursor: col-resize; user-select: none; }
       </ol>
       <div id="step-panel" class="card">
         <div id="step-head">
-          <p id="step-title" class="hint">Press Step to watch one word get chosen.</p>
+          <p id="step-title" class="hint">Press Step to choose the next word one stage at a time, or Add one word to run all four stages.</p>
           <span class="order view-toggle" role="group" aria-label="How to show the following words">
             <button data-view="counts" aria-pressed="true">Counts</button><button data-view="pile" aria-pressed="false">Word pile</button>
           </span>
@@ -360,6 +420,117 @@ body.resizing { cursor: col-resize; user-select: none; }
           <div id="pile"></div>
         </div>
       </div>
+    </section>
+    <section class="tab-panel" id="panel-how" role="tabpanel">
+      <article id="how">
+        <h2>How it works</h2>
+        <p class="lead">This app writes new text the simplest way possible: it looks at the last word,
+          remembers which words came after that word in the real text, and picks one of them at random.
+          Then it does it again, and again. That's a <strong>Markov chain</strong>.
+          Below, a tiny example walks through each step. Change the example text and everything updates.</p>
+
+        <h3>Why is it called a Markov chain?</h3>
+        <p>It's named after <strong>Andrey Markov</strong>, a Russian mathematician. Around 1906 he started studying
+          chains of events where <em>what happens next depends only on what's happening now</em>, not on
+          everything that happened before. In 1913 he tried it on writing: he went through the first 20,000 letters
+          of Pushkin's poem <cite>Eugene Onegin</cite> and counted how often a vowel came after a vowel, and how often
+          after a consonant. The letter that comes next really does depend on the one before it.</p>
+        <p>Two words in the name:</p>
+        <ul>
+          <li><strong>Markov</strong>: the next step only looks at the current state. Here the "state" is the last word
+            (or last few words). Anything earlier is forgotten. This is called the <em>Markov property</em>,
+            or being "memoryless."</li>
+          <li><strong>Chain</strong>: each word links to the next, like links in a chain. Drawn out, it's a map of
+            words with arrows between them (you'll see one in step 4).</li>
+        </ul>
+        <p>In 1948 Claude Shannon, who founded information theory, used this same idea to generate English-looking text
+          from word pairs, by hand, with books and a random number table.</p>
+
+        <h3>1. Start with some text, and split it into tokens</h3>
+        <p>The text the chain learns from is called the <strong>corpus</strong>. In this app it's an artist's lyrics
+          or a public domain book. Here it's four short lines:</p>
+        <textarea id="how-text" rows="5" spellcheck="false" aria-label="Example text"></textarea>
+        <div class="toolbar"><button type="button" id="how-reset">Back to the example</button>
+          <span class="hint" id="how-text-note"></span></div>
+        <p>A computer can't read lines, so first the text is chopped into <strong>tokens</strong>: words, punctuation
+          marks, and line breaks (shown as ⏎). Everything is made lowercase, so "The" and "the" count as the same word.</p>
+        <div class="box card how-tokens" id="how-tokens"></div>
+
+        <h3>2. Scan the text and build a word pile for each word</h3>
+        <p>Now slide through the tokens two at a time. For each <span class="tile" style="background:var(--mark)">word</span>,
+          look at the <span class="tile" style="background:var(--accent);color:var(--accent-ink)">word right after it</span>,
+          and drop that next word onto the first word's pile. The first time a word shows up, it gets a brand new pile.
+          Repeats stay in: if "the" is followed by "night" twice, "night" goes on its pile twice.</p>
+        <div class="toolbar">
+          <button type="button" class="primary" id="scan-play">Play the scan</button>
+          <button type="button" id="scan-step">One step</button>
+          <button type="button" id="scan-reset">Start over</button>
+        </div>
+        <div class="box card">
+          <div class="how-tokens" id="scan-tokens"></div>
+          <p class="how-caption" id="scan-caption"></p>
+          <div class="how-piles" id="scan-piles"></div>
+        </div>
+        <p class="hint">In the Python code, this is <span class="mono">build_piles</span>. Open "Show Python" to watch
+          its lines light up during the scan.</p>
+
+        <h3>3. Count each pile</h3>
+        <p>A pile with "night" on it twice and "rain" once is the same as saying: after "the", "night" came next 2 times
+          and "rain" 1 time. Counting turns each pile into a list of chances. This table of counts <em>is</em> the Markov
+          chain. Tab 2 (Chain) shows the same thing for a whole artist or book.</p>
+        <div class="how-counts" id="how-counts"></div>
+        <p class="hint">In the Python code, this is <span class="mono">build_chain</span>, which keeps a
+          <span class="mono">Counter</span> for each word instead of a pile.</p>
+
+        <h3>4. Generate: walk from word to word</h3>
+        <p>Here's the chain drawn as a map. Each circle is a word, and each arrow shows a word that came next,
+          labeled with how often (2/3 means "2 of the 3 tiles in that pile"). To write new text: start at a word,
+          grab a random tile from its pile, write that word down, and move there. Repeat.</p>
+        <div class="toolbar">
+          <button type="button" class="primary" id="walk-play">Play</button>
+          <button type="button" id="walk-step">Add one word</button>
+          <button type="button" id="walk-reset">Start over</button>
+        </div>
+        <div class="box card">
+          <svg id="how-diagram" role="img" aria-label="The chain as a diagram of words and arrows"></svg>
+          <p class="how-caption" id="walk-caption"></p>
+          <div class="how-walk-pile" id="walk-pile"></div>
+        </div>
+        <div class="card how-output" id="walk-output" aria-live="polite"></div>
+        <p>Notice the walk can make lines that were never in the text, but every <em>pair</em> of words next to each
+          other was. If it reaches a word that nothing ever followed (the very last token), that's a
+          <strong>dead end</strong>, and it jumps to a random word to keep going.</p>
+
+        <h3>5. More context: look at the last 2 or 3 tokens</h3>
+        <p>The Context buttons at the top choose how many tokens to look at. With 2, the piles belong to
+          <em>pairs</em> of words ("the night", not just "night"). The text makes more sense, but there are fewer
+          choices, so it copies longer pieces of the original.</p>
+        <div id="how-context"></div>
+
+        <h3>How is this different from ChatGPT?</h3>
+        <ul>
+          <li><strong>Same loop.</strong> A large language model (LLM) also writes one token at a time: look at the text
+            so far, get a chance for every possible next token, pick one, add it, repeat. The Temperature slider
+            in this app works the same way in an LLM.</li>
+          <li><strong>Much more context.</strong> This chain looks at 1 to 3 tokens. An LLM looks at thousands, often your
+            whole conversation.</li>
+          <li><strong>Learned patterns, not a lookup table.</strong> A Markov chain only knows word sequences it has seen
+            exactly. An LLM learns from billions of examples which words and ideas are alike, so it can handle word
+            combinations it has never seen.</li>
+          <li><strong>You can read this one.</strong> The whole chain is a table you can look through (Tab 2). An LLM is
+            billions of numbers that nobody can read directly.</li>
+        </ul>
+
+        <h3>Where each step lives in this app</h3>
+        <table>
+          <tr><th>Step</th><th>Tab</th><th>Python</th></tr>
+          <tr><td>The corpus</td><td>1. Text</td><td class="mono">get_tokens</td></tr>
+          <tr><td>Word piles</td><td>2. Chain, "Word pile" view</td><td class="mono">build_piles</td></tr>
+          <tr><td>Counting the piles</td><td>2. Chain, "Counts" view</td><td class="mono">build_chain</td></tr>
+          <tr><td>Picking the next word</td><td>3. Generate, Step</td><td class="mono">next_word, next_word_from_pile</td></tr>
+          <tr><td>The whole walk</td><td>3. Generate, Generate or Play</td><td class="mono">generate</td></tr>
+        </table>
+      </article>
     </section>
   </main>
 
@@ -383,6 +554,7 @@ const state = {
   tab: "lyrics",
   view: "counts",    // "counts" or "pile"
   stage: null,       // which of the four generate stages is showing
+  pending: null,     // a word partway through the four stages: {result, current, next}
   lastStep: null,    // the word choice currently on screen
   pileStep: null,    // the step whose tiles are currently drawn
   pileTiles: [],
@@ -410,7 +582,7 @@ let MODE = "local";
 let py = null;           // Pyodide, in the web version
 let handleJson = null;   // engine.handle_json, in the web version
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
-const EXTRACT_OFF = "Pulling artists from the Genius dataset only works in the local version.";
+const EXTRACT_OFF = "On the web, pulling an artist from the Genius dataset reads your own copy of the zip file.";
 const SLOW_ROUTES = new Set(["lyrics", "chain", "generate", "upload"]);
 
 async function api(url, body) {
@@ -595,7 +767,19 @@ async function loadStats() {
 }
 state.statsRun = 0;
 
+function showSuggestions(name, suggestions) {
+  const status = $("add-status");
+  status.replaceChildren(`${name} isn't in the dataset.`);
+  if (suggestions.length) {
+    status.append(" Did you mean:", el("br"));
+    for (const suggestion of suggestions) {
+      status.append(el("button", { type: "button", text: suggestion, onclick: () => addArtist(suggestion) }));
+    }
+  }
+}
+
 async function addArtist(name) {
+  if (MODE === "web") return addArtistFromZip(name);
   const status = $("add-status");
   status.textContent = `Checking the artist index for ${name}…`;
   $("add-btn").disabled = true;
@@ -603,13 +787,7 @@ async function addArtist(name) {
   try {
     const data = await api("/api/extract", { artist: name });
     if (data.status === "not_found") {
-      status.replaceChildren(`${name} isn't in the dataset.`);
-      if (data.suggestions.length) {
-        status.append(" Did you mean:", el("br"));
-        for (const suggestion of data.suggestions) {
-          status.append(el("button", { type: "button", text: suggestion, onclick: () => addArtist(suggestion) }));
-        }
-      }
+      showSuggestions(name, data.suggestions);
     } else if (data.status === "exists") {
       status.textContent = "";
       $("add-name").value = "";
@@ -656,6 +834,87 @@ function watchExtraction(artist) {
       status.textContent = error.message;
     }
   }, 1000);
+}
+
+// ---------- The Genius zip, in the web version ----------
+// genius_zip.js reads the visitor's own copy of song_lyrics.zip in a background
+// thread (a Web Worker). The artist's songs come back as a CSV, which is then
+// added exactly like an uploaded artist file.
+
+let zipWorker = null;
+let zipFile = null;
+let zipCancel = null;  // rejects the request that's running, if any
+
+function openZip(file) {
+  if (zipWorker) zipWorker.terminate();
+  zipFile = file;
+  zipWorker = new Worker("genius_zip.js");
+  return zipRequest({ type: "open", file });
+}
+
+function zipRequest(message, onProgress) {
+  return new Promise((resolve, reject) => {
+    zipCancel = reject;
+    zipWorker.onmessage = ({ data }) => {
+      if (data.type === "progress") { if (onProgress) onProgress(data.percent); return; }
+      zipCancel = null;
+      if (data.type === "error") reject(new Error(data.message));
+      else resolve(data);
+    };
+    zipWorker.onerror = (event) => {
+      zipCancel = null;
+      reject(new Error(event.message || "Reading the zip file failed."));
+    };
+    zipWorker.postMessage(message);
+  });
+}
+
+function cancelZip() {
+  if (!zipCancel) return;
+  const reject = zipCancel;
+  zipCancel = null;
+  openZip(zipFile).catch(() => {});  // stop the worker; start a fresh one on the same file
+  reject(new Error("Stopped."));
+}
+
+function setZipReady(ready) {
+  $("add-name").disabled = !ready;
+  $("add-btn").disabled = !ready;
+  $("add-name").placeholder = ready ? "Artist name" : "Pick the zip file first";
+}
+
+async function addArtistFromZip(name) {
+  const status = $("add-status");
+  const bar = el("progress", { max: 100, value: 0 });
+  const label = el("span");
+  const show = (percent) => {
+    bar.value = percent;
+    label.textContent = `Reading the Genius dataset for ${name} (a minute or two): ${percent}%`;
+  };
+  show(0);
+  status.replaceChildren(label, bar, el("button", { type: "button", text: "Stop", onclick: cancelZip }));
+  $("add-btn").disabled = true;
+  try {
+    const data = await zipRequest({ type: "find", artist: name }, show);
+    if (data.type === "not_found") { showSuggestions(name, data.suggestions); return; }
+    status.textContent = `Found ${data.songs.toLocaleString()} songs. Adding them…`;
+    const filename = `${data.artist.replaceAll("/", "-")} All Lyrics.csv`;
+    const result = await api("/api/upload", { filename, content: data.csv });
+    const link = el("a", {
+      href: URL.createObjectURL(new Blob([data.csv], { type: "text/csv" })),
+      download: filename,
+      text: `save ${filename}`,
+    });
+    status.replaceChildren(
+      `Added ${result.name} (${data.songs.toLocaleString()} songs). Next visit, you can skip the long read: `,
+      link, " and upload that file instead.");
+    $("add-name").value = "";
+    await selectArtist(result.name);
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    $("add-btn").disabled = false;
+  }
 }
 
 // ---------- Tab 1: lyrics ----------
@@ -903,15 +1162,61 @@ function renderOutput() {
       nodes.push(el("span", { class: cls + " nl", text: "⏎" }), el("br"));
       return;
     }
-    let shown = token;
-    if (token === "i" || token.startsWith("i'")) shown = "I" + token.slice(1);
-    if (i === 0 || previous === NEWLINE || ".!?".includes(previous)) {
-      shown = shown.charAt(0).toUpperCase() + shown.slice(1);
-    }
-    nodes.push(el("span", { class: cls, text: clean(shown) }));
+    nodes.push(el("span", { class: cls, text: clean(shownToken(i)) }));
   });
   out.replaceChildren(...nodes);
   out.scrollTop = out.scrollHeight;
+}
+
+// A token as it's shown: "i" becomes "I", and lines and sentences start with a capital.
+function shownToken(i) {
+  const token = state.text[i];
+  const previous = state.text[i - 1];
+  let shown = token;
+  if (token === "i" || token.startsWith("i'")) shown = "I" + token.slice(1);
+  if (i === 0 || previous === NEWLINE || ".!?".includes(previous)) {
+    shown = shown.charAt(0).toUpperCase() + shown.slice(1);
+  }
+  return shown;
+}
+
+// The generated text as plain text, laid out the same way: ready to paste
+// anywhere, with real line breaks where the ⏎ tokens are.
+function outputAsText() {
+  let text = "";
+  state.text.forEach((token, i) => {
+    if (token === NEWLINE) { text = text.trimEnd() + "\n"; return; }
+    const previous = state.text[i - 1];
+    if (i > 0 && !PUNCT.includes(token) && previous !== NEWLINE) text += " ";
+    text += clean(shownToken(i));
+  });
+  return text.trim() + "\n";
+}
+
+async function copyOutput() {
+  const button = $("copy-btn");
+  if (!state.text.length) { flash(button, "Nothing to copy"); return; }
+  const text = outputAsText();
+  try {
+    await navigator.clipboard.writeText(text);
+    flash(button, "Copied!");
+  } catch (error) {
+    // Some browsers block the clipboard API; the older way often still works.
+    const box = el("textarea", { value: text, readOnly: true });
+    box.style.cssText = "position:fixed;left:-9999px;top:0";
+    document.body.append(box);
+    box.select();
+    const ok = document.execCommand("copy");
+    box.remove();
+    button.focus();
+    flash(button, ok ? "Copied!" : "Couldn't copy");
+  }
+}
+
+function flash(button, message) {
+  clearTimeout(button.flashTimer);
+  button.textContent = message;
+  button.flashTimer = setTimeout(() => { button.textContent = "Copy"; }, 1500);
 }
 
 function setStage(stage) {
@@ -1077,6 +1382,7 @@ function setView(view) {
 function resetGenerate() {
   state.run++;
   state.playing = false;
+  state.pending = null;
   state.text = [];
   state.context = 0;
   state.newWord = false;
@@ -1086,7 +1392,7 @@ function resetGenerate() {
   clearBars();
   const title = $("step-title");
   title.className = "hint";
-  title.textContent = "Press Step to watch one word get chosen.";
+  title.textContent = "Press Step to choose the next word one stage at a time, or Add one word to run all four stages.";
   renderOutput();
   updateGenButtons();
 }
@@ -1094,6 +1400,9 @@ function resetGenerate() {
 function updateGenButtons() {
   $("play-btn").textContent = state.playing ? "Pause" : "Play";
   $("step-btn").disabled = state.playing || state.stepping;
+  $("word-btn").disabled = state.playing || state.stepping;
+  const next = state.pending ? STAGE_ORDER[state.pending.next] : "read";
+  $("step-btn").title = `Next: ${$("stages").querySelector(`[data-stage="${next}"]`).textContent}`;
   $("gen-btn").disabled = state.playing || state.stepping;
 }
 
@@ -1104,6 +1413,8 @@ function targetWords() {
 async function generateAll() {
   const run = ++state.run;
   state.playing = false;
+  state.pending = null;
+  state.stepping = false;
   showError("gen-error", "");
   setStage(null);
   clearBars();
@@ -1117,7 +1428,7 @@ async function generateAll() {
     state.newWord = false;
     const title = $("step-title");
     title.className = "hint";
-    title.textContent = `Generated ${text.length} tokens. Press Step to watch the next one get chosen.`;
+    title.textContent = `Generated ${text.length} tokens. Press Step or Add one word to see how the next one gets chosen.`;
     renderOutput();
   } catch (error) {
     showError("gen-error", error.message);
@@ -1125,7 +1436,86 @@ async function generateAll() {
   updateGenButtons();
 }
 
-async function step(pause) {
+// Choosing one word takes four stages. Python makes the random pick right
+// away (in /api/step); the page then shows the stages one at a time, so each
+// one can be matched with its line in the Python code.
+const STAGE_ORDER = ["read", "lookup", "pick", "append"];
+
+// Ask Python for the next word. Returns the word to walk through, or null when
+// there's nothing to walk through (the very first words, or a dead end).
+async function fetchNextWord() {
+  const result = await api("/api/step", {
+    ...settings(), tail: state.text.slice(-state.order), start: $("start").value,
+    view: state.view, temperature: state.temperature,
+  });
+
+  if (result.kind === "start") {
+    state.text = result.words;
+    state.context = result.words.length;
+    state.newWord = false;
+    setStage(null);
+    clearBars();
+    setStepTitle("Starting from: ", el("span", { class: "mono", text: clean(result.words.join(" ")) }));
+    renderOutput();
+    return null;
+  }
+
+  if (result.kind === "dead_end") {
+    setStage("lookup");
+    clearBars();
+    setStepTitle("Dead end: ", el("span", { class: "mono", text: clean(result.key) }),
+      " only appeared at the end of a song, so nothing follows it. Jumping to a random entry: ",
+      el("span", { class: "mono", text: clean(result.words.join(" ")) }));
+    state.text = state.text.concat(result.words);
+    state.context = result.words.length;
+    state.newWord = false;
+    renderOutput();
+    return null;
+  }
+
+  return { result, current: { ...result, picked: false, scanning: false }, next: 0 };
+}
+
+// Show the next stage of a word in progress. pause is how long animations take.
+async function showStage(word, pause, stale) {
+  const stage = STAGE_ORDER[word.next];
+  word.next++;
+  setStage(stage);
+
+  if (stage === "read") {
+    state.context = state.order;
+    state.newWord = false;
+    setStepTitle("Looking at the last ", String(state.order), state.order === 1 ? " token: " : " tokens: ",
+      el("span", { class: "mono", text: clean(word.result.key) }));
+    clearBars();
+    renderOutput();
+  } else if (stage === "lookup") {
+    state.lastStep = word.current;
+    await showFollowers();
+  } else if (stage === "pick") {
+    if (state.view === "pile") {
+      word.current.scanning = true;
+      setFollowersTitle(word.current);
+      await scanPile(pause, stale);
+      if (stale()) return;
+      word.current.scanning = false;
+    }
+    word.current.picked = true;
+    await showFollowers();
+  } else {
+    state.text = state.text.concat(word.result.word);
+    state.context = 0;
+    state.newWord = true;
+    renderOutput();
+    setStepTitle("Added ", el("span", { class: "mono", text: clean(word.result.word) }), " to the text.");
+    state.pending = null;
+  }
+}
+
+// allStages false: show just the next stage (the Step button).
+// allStages true: show every stage left for this word, pausing between them
+// (the Add one word button, and Play).
+async function advance(allStages, pause) {
   if (state.stepping) return;
   state.stepping = true;
   updateGenButtons();
@@ -1133,79 +1523,21 @@ async function step(pause) {
   const stale = () => run !== state.run;
   showError("gen-error", "");
   try {
-    const result = await api("/api/step", {
-      ...settings(), tail: state.text.slice(-state.order), start: $("start").value,
-      view: state.view, temperature: state.temperature,
-    });
-    if (stale()) return;
-
-    if (result.kind === "start") {
-      state.text = result.words;
-      state.context = result.words.length;
-      state.newWord = false;
-      setStage(null);
-      clearBars();
-      setStepTitle("Starting from: ", el("span", { class: "mono", text: clean(result.words.join(" ")) }));
-      renderOutput();
-      return;
+    if (!state.pending) {
+      state.pending = await fetchNextWord();
+      if (stale() || !state.pending) return;
     }
-
-    if (result.kind === "dead_end") {
-      setStage("lookup");
-      clearBars();
-      setStepTitle("Dead end: ", el("span", { class: "mono", text: clean(result.key) }),
-        " only appeared at the end of a song, so nothing follows it. Jumping to a random entry: ",
-        el("span", { class: "mono", text: clean(result.words.join(" ")) }));
-      state.text = state.text.concat(result.words);
-      state.context = result.words.length;
-      state.newWord = false;
-      renderOutput();
-      return;
-    }
-
-    // Stage 1: find the context words
-    state.context = state.order;
-    state.newWord = false;
-    setStage("read");
-    setStepTitle("Looking at the last ", String(state.order), state.order === 1 ? " token: " : " tokens: ",
-      el("span", { class: "mono", text: clean(result.key) }));
-    clearBars();
-    renderOutput();
-    await sleep(pause);
-    if (stale()) return;
-
-    // Stage 2: show what can follow
-    setStage("lookup");
-    const current = { ...result, picked: false, scanning: false };
-    state.lastStep = current;
-    await showFollowers();
-    await sleep(pause);
-    if (stale()) return;
-
-    // Stage 3: the random pick (which Python already made on the server)
-    setStage("pick");
-    if (state.view === "pile") {
-      current.scanning = true;
-      setFollowersTitle(current);
-      await scanPile(pause, stale);
+    const word = state.pending;
+    do {
+      await showStage(word, pause, stale);
       if (stale()) return;
-      current.scanning = false;
-    }
-    current.picked = true;
-    await showFollowers();
-    await sleep(pause);
-    if (stale()) return;
-
-    // Stage 4: add it to the text
-    setStage("append");
-    state.text = state.text.concat(result.word);
-    state.context = 0;
-    state.newWord = true;
-    renderOutput();
-    await sleep(pause / 2);
+      if (allStages) await sleep(state.pending ? pause : pause / 2);
+      if (stale()) return;
+    } while (allStages && state.pending === word);
   } catch (error) {
     if (!stale()) {
       state.playing = false;
+      state.pending = null;
       showError("gen-error", error.message);
     }
   } finally {
@@ -1226,7 +1558,7 @@ async function play() {
   state.playing = true;
   updateGenButtons();
   while (state.playing && run === state.run && state.text.length < targetWords()) {
-    await step(400);
+    await advance(true, 400);
     await sleep(0);
   }
   if (run === state.run) {
@@ -1234,6 +1566,364 @@ async function play() {
     updateGenButtons();
   }
 }
+
+// ---------- How it works tab ----------
+// Everything here is worked out live from a tiny example text, using the same
+// rules as markov.py, so the piles and counts shown are the real ones.
+
+const HOW_EXAMPLE = "I love the rain\nI love the night\nThe night is long\nI hold the light";
+const how = { tokens: [], scanAt: 0, piles: new Map(), run: 0, walk: null };
+
+function howTokenize(text) {
+  // Same rules as get_tokens in markov.py.
+  const tokens = [];
+  const lowered = text.replace(/\[.*?\]/g, " ").toLowerCase().replaceAll("’", "'");
+  for (let token of lowered.match(/[\p{L}\p{N}_']+|[.,!?;:]|\n/gu) || []) {
+    if (token === "\n") token = NEWLINE;
+    const last = tokens[tokens.length - 1];
+    if (!tokens.length && token === NEWLINE) continue;
+    if (PUNCT.includes(token) && last === token) continue;
+    if (token === NEWLINE && last === NEWLINE) continue;
+    tokens.push(token);
+  }
+  return tokens;
+}
+
+function howPiles(tokens, size = 1) {
+  const piles = new Map();
+  for (let i = 0; i + size < tokens.length; i++) {
+    const key = tokens.slice(i, i + size).join(" ");
+    if (!piles.has(key)) piles.set(key, []);
+    piles.get(key).push(tokens[i + size]);
+  }
+  return piles;
+}
+
+const tileFor = (token, cls = "") => el("span", { class: ("tile mono " + cls).trim(), text: token });
+const quoteToken = (token) => `"${token}"`;
+
+function howStart() {
+  how.run++;
+  how.tokens = howTokenize($("how-text").value);
+  $("how-text-note").textContent = how.tokens.length > 80 ? "That's long! The animations work best with a few short lines." : "";
+  $("how-tokens").replaceChildren(...how.tokens.map((t) => tileFor(t)));
+  scanReset();
+  renderCounts();
+  walkReset();
+  renderContext();
+}
+
+// ----- Step 2: the scan -----
+
+function scanReset() {
+  how.run++;
+  how.scanAt = 0;
+  how.piles = new Map();
+  how.newKey = null;
+  $("scan-caption").textContent = how.tokens.length < 2
+    ? "Type at least two words above."
+    : "Press Play the scan, or One step to go one pair at a time.";
+  renderScan(null);
+  $("scan-play").textContent = "Play the scan";
+}
+
+function renderScan(fresh) {
+  const i = how.scanAt;
+  $("scan-tokens").replaceChildren(...how.tokens.map((t, k) => {
+    let cls = "";
+    if (fresh && k === i - 1) cls = "key";
+    else if (fresh && k === i) cls = "next";
+    else if (k < i - 1) cls = "done";
+    return tileFor(t, cls);
+  }));
+  const rows = [];
+  for (const [key, pile] of how.piles) {
+    const isCurrent = fresh && key === fresh.key;
+    rows.push(el("span", { class: "pkey mono" + (isCurrent ? " on" : ""), text: key }));
+    const tiles = pile.map((t, k) => tileFor(t, isCurrent && k === pile.length - 1 ? "fresh" : ""));
+    rows.push(el("div", { class: isCurrent && fresh.isNew ? "row-new" : "" }, ...tiles));
+  }
+  $("scan-piles").replaceChildren(...rows);
+}
+
+function scanStep() {
+  if (how.scanAt === 0) how.scanAt = 1;  // the first pair is tokens 0 and 1
+  if (how.scanAt >= how.tokens.length) return false;
+  const key = how.tokens[how.scanAt - 1];
+  const next = how.tokens[how.scanAt];
+  const isNew = !how.piles.has(key);
+  if (isNew) how.piles.set(key, []);
+  how.piles.get(key).push(next);
+  renderScan({ key, isNew });
+  highlightCode(["build_piles", isNew ? "piles[key] = []" : "piles[key].append(following)"]);
+  $("scan-caption").replaceChildren(
+    el("strong", { text: quoteToken(key) }), " is followed by ", el("strong", { text: quoteToken(next) }), ". ",
+    isNew
+      ? `This is the first time we've seen ${quoteToken(key)}, so it gets a new pile, and ${quoteToken(next)} goes on it.`
+      : `${quoteToken(key)} already has a pile, so ${quoteToken(next)} goes on top of it` +
+        ` (now ${how.piles.get(key).length} tiles).`);
+  how.scanAt++;
+  if (how.scanAt >= how.tokens.length) {
+    const last = how.tokens[how.tokens.length - 1];
+    $("scan-caption").append(el("br"),
+      `Done: ${how.tokens.length} tokens made ${how.piles.size} piles. ` +
+      (how.piles.has(last) ? "" : `The last token, ${quoteToken(last)}, has nothing after it, so it gets no pile of its own.`));
+    $("scan-play").textContent = "Play the scan";
+  }
+  return true;
+}
+
+async function scanPlay() {
+  if ($("scan-play").textContent === "Pause") { how.run++; $("scan-play").textContent = "Play the scan"; return; }
+  if (how.scanAt >= how.tokens.length) scanReset();
+  const run = ++how.run;
+  $("scan-play").textContent = "Pause";
+  while (run === how.run && scanStep()) await sleep(900);
+  if (run === how.run) $("scan-play").textContent = "Play the scan";
+}
+
+// ----- Step 3: counts -----
+
+function renderCounts() {
+  const piles = howPiles(how.tokens);
+  $("how-counts").replaceChildren(...[...piles].map(([key, pile]) => {
+    const counts = new Map();
+    for (const t of pile) counts.set(t, (counts.get(t) || 0) + 1);
+    const sorted = [...counts].sort((a, b) => b[1] - a[1]);
+    return el("div", { class: "card" },
+      el("div", { class: "hint" }, "after ", el("strong", { class: "mono", text: key })),
+      ...sorted.map(([word, count]) => el("div", { class: "crow" },
+        el("span", { class: "mono", text: word }),
+        el("span", { class: "ctrack" }, Object.assign(el("div", { class: "cbar" }), { style: `width:${count / pile.length * 100}%` })),
+        el("span", { class: "cval", text: `${count} of ${pile.length}` }))));
+  }));
+}
+
+// ----- Step 4: the walk, on a diagram -----
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs = {}, ...children) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "text") node.textContent = value; else node.setAttribute(key, value);
+  }
+  node.append(...children);
+  return node;
+}
+
+function renderDiagram() {
+  const box = $("how-diagram");
+  const piles = howPiles(how.tokens);
+  const words = [...new Set(how.tokens)];
+  const W = 720, H = 470, R = 24, RX = 300, RY = 195;
+  box.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (words.length > 16) {
+    box.replaceChildren(svg("text", { x: W / 2, y: 40, "text-anchor": "middle", fill: "currentColor",
+      text: `This text has ${words.length} different tokens: too many to draw. Try a few short lines.` }));
+    box.setAttribute("viewBox", `0 0 ${W} 60`);
+    return;
+  }
+  // Words go around a circle, in the order they first appear.
+  const at = new Map(words.map((w, i) => {
+    const angle = -Math.PI / 2 + i * 2 * Math.PI / words.length;
+    return [w, { x: W / 2 + RX * Math.cos(angle), y: H / 2 + RY * Math.sin(angle) }];
+  }));
+  const defs = svg("defs");
+  for (const name of ["", "on"]) {
+    defs.append(svg("marker", { id: "how-arrow" + name, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7,
+      markerHeight: 7, orient: "auto-start-reverse" }, svg("path", { d: "M0,0 L10,5 L0,10 z", class: "arrow " + name })));
+  }
+  const edges = svg("g");
+  how.edges = new Map();
+  for (const [key, pile] of piles) {
+    const counts = new Map();
+    for (const t of pile) counts.set(t, (counts.get(t) || 0) + 1);
+    for (const [next, count] of counts) {
+      const a = at.get(key), b = at.get(next);
+      let d, lx, ly;
+      if (key === next) {  // a word followed by itself: a little loop
+        const away = Math.hypot(a.x - W / 2, a.y - H / 2) || 1;
+        const ox = (a.x - W / 2) / away, oy = (a.y - H / 2) / away;  // points away from the middle
+        const px = -oy, py = ox;
+        const s = { x: a.x + R * (ox + px * 0.5), y: a.y + R * (oy + py * 0.5) };
+        const e = { x: a.x + R * (ox - px * 0.5), y: a.y + R * (oy - py * 0.5) };
+        d = `M${s.x},${s.y} C${s.x + ox * 60 + px * 30},${s.y + oy * 60 + py * 30} ${e.x + ox * 60 - px * 30},${e.y + oy * 60 - py * 30} ${e.x},${e.y}`;
+        lx = a.x + ox * (R + 52); ly = a.y + oy * (R + 52);
+      } else {
+        const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+        const ux = dx / len, uy = dy / len;
+        const bend = 26;  // curve to one side, so arrows both ways between two words don't overlap
+        const c = { x: (a.x + b.x) / 2 - uy * bend, y: (a.y + b.y) / 2 + ux * bend };
+        const s = { x: a.x + ux * R - uy * 6, y: a.y + uy * R + ux * 6 };
+        const e = { x: b.x - ux * (R + 2) - uy * 6, y: b.y - uy * (R + 2) + ux * 6 };
+        d = `M${s.x},${s.y} Q${c.x},${c.y} ${e.x},${e.y}`;
+        lx = 0.25 * s.x + 0.5 * c.x + 0.25 * e.x;
+        ly = 0.25 * s.y + 0.5 * c.y + 0.25 * e.y;
+      }
+      const path = svg("path", { d, "marker-end": "url(#how-arrow)" });
+      const group = svg("g", { class: "edge" }, path, svg("text", { x: lx, y: ly, text: `${count}/${pile.length}` }));
+      how.edges.set(key + "\u0000" + next, group);
+      edges.append(group);
+    }
+  }
+  const nodes = svg("g");
+  how.nodes = new Map();
+  for (const [word, p] of at) {
+    const label = word.length > 6 ? word.slice(0, 5) + "…" : word;
+    const node = svg("g", { class: "node" }, svg("circle", { cx: p.x, cy: p.y, r: R }), svg("text", { x: p.x, y: p.y, text: label }),
+      svg("title", { text: word }));
+    how.nodes.set(word, node);
+    nodes.append(node);
+  }
+  box.replaceChildren(defs, edges, nodes);
+  // Fit the picture to what was drawn (a loop on a word at the edge sticks out).
+  const fit = box.getBBox();
+  if (fit.width) box.setAttribute("viewBox", `${fit.x - 12} ${fit.y - 12} ${fit.width + 24} ${fit.height + 24}`);
+}
+
+function lightDiagram(word, from) {
+  for (const [w, node] of how.nodes || []) node.classList.toggle("on", w === word);
+  for (const [k, group] of how.edges || []) {
+    const on = from !== undefined && k === from + "\u0000" + word;
+    group.classList.toggle("on", on);
+    group.querySelector("path").setAttribute("marker-end", on ? "url(#how-arrowon)" : "url(#how-arrow)");
+    if (on) group.parentNode.append(group);  // draw it on top
+  }
+}
+
+function walkReset() {
+  how.run++;
+  how.walk = { text: [], current: null };
+  renderDiagram();
+  $("walk-pile").replaceChildren();
+  $("walk-output").replaceChildren(el("span", { class: "hint", text: "The new text appears here." }));
+  $("walk-caption").textContent = how.tokens.length < 2 ? "" : "Press Add one word to start at the first word of the text.";
+  $("walk-play").textContent = "Play";
+  lightDiagram(null);
+}
+
+function renderWalkOutput() {
+  const text = how.walk.text;
+  const nodes = [];
+  text.forEach((token, i) => {
+    if (token === NEWLINE) { nodes.push(el("br")); return; }
+    if (i > 0 && !PUNCT.includes(token) && text[i - 1] !== NEWLINE) nodes.push(" ");
+    nodes.push(el("span", { class: i === text.length - 1 ? "new" : "", text: token }));
+  });
+  $("walk-output").replaceChildren(...nodes);
+}
+
+async function walkStep(run) {
+  const walk = how.walk;
+  const piles = howPiles(how.tokens);
+  if (!piles.size) return false;
+  if (walk.current === null) {
+    walk.current = how.tokens[0];
+    walk.text.push(walk.current);
+    lightDiagram(walk.current);
+    $("walk-caption").replaceChildren("Start at the first word: ", el("strong", { text: quoteToken(walk.current) }), ".");
+    renderWalkOutput();
+    return true;
+  }
+  const pile = piles.get(walk.current);
+  if (!pile) {
+    const keys = [...piles.keys()].filter((k) => k !== NEWLINE && !PUNCT.includes(k));
+    const jump = (keys.length ? keys : [...piles.keys()])[Math.floor(Math.random() * (keys.length || piles.size))];
+    $("walk-caption").replaceChildren("Dead end: nothing ever came after ", el("strong", { text: quoteToken(walk.current) }),
+      ". Jump to a random word: ", el("strong", { text: quoteToken(jump) }), ".");
+    $("walk-pile").replaceChildren();
+    walk.current = jump;
+    walk.text.push(jump);
+    lightDiagram(jump);
+    renderWalkOutput();
+    return true;
+  }
+  // Look up the pile
+  highlightCode(["next_word_from_pile", "pile = piles.get(key)"]);
+  $("walk-caption").replaceChildren("We're at ", el("strong", { text: quoteToken(walk.current) }),
+    `. Its pile has ${pile.length} ${pile.length === 1 ? "tile" : "tiles"}. Grab one at random…`);
+  const tiles = pile.map((t) => tileFor(t));
+  $("walk-pile").replaceChildren(el("span", { class: "hint", text: `${walk.current}'s pile: ` }), ...tiles);
+  await sleep(450);
+  if (run !== how.run) return false;
+  // Grab a random tile, with a quick flicker so you can see it's random
+  highlightCode(["next_word_from_pile", "random.choice("]);
+  const pick = Math.floor(Math.random() * pile.length);
+  for (let k = 0; k < Math.min(6, pile.length * 2); k++) {
+    tiles.forEach((t, j) => t.classList.toggle("scan", j === (pick + k + 1) % pile.length));
+    await sleep(90);
+    if (run !== how.run) return false;
+  }
+  tiles.forEach((t, j) => { t.classList.remove("scan"); t.classList.toggle("picked", j === pick); });
+  const from = walk.current;
+  walk.current = pile[pick];
+  walk.text.push(walk.current);
+  highlightCode(["generate", "text.append(word)"]);
+  lightDiagram(walk.current, from);
+  const same = pile.filter((t) => t === walk.current).length;
+  $("walk-caption").replaceChildren("From ", el("strong", { text: quoteToken(from) }), "'s pile we grabbed ",
+    el("strong", { text: quoteToken(walk.current) }),
+    ` (it was ${same} of the ${pile.length} tiles, so it had a ${same}/${pile.length} chance). Write it down and move there.`);
+  renderWalkOutput();
+  return true;
+}
+
+async function walkOne() {
+  if (how.walkBusy) return;
+  how.walkBusy = true;
+  try { await walkStep(how.run); } finally { how.walkBusy = false; }
+}
+
+async function walkPlay() {
+  if ($("walk-play").textContent === "Pause") { how.run++; how.walkBusy = false; $("walk-play").textContent = "Play"; return; }
+  if (how.walk.text.length >= 40) walkReset();
+  const run = ++how.run;
+  how.walkBusy = true;
+  $("walk-play").textContent = "Pause";
+  while (run === how.run && how.walk.text.length < 40 && await walkStep(run)) await sleep(700);
+  if (run === how.run) { how.walkBusy = false; $("walk-play").textContent = "Play"; }
+}
+
+// ----- Step 5: more context -----
+
+function renderContext() {
+  const rows = [1, 2, 3].map((size) => {
+    const piles = howPiles(how.tokens, size);
+    const single = [...piles.values()].filter((p) => new Set(p).size === 1).length;
+    return el("tr", {},
+      el("td", { text: size === 1 ? "1 token" : `${size} tokens` }),
+      el("td", { text: String(piles.size) }),
+      el("td", { text: piles.size ? `${single} of ${piles.size} (${Math.round(single / piles.size * 100)}%)` : "-" }));
+  });
+  const piles2 = howPiles(how.tokens, 2);
+  const branching = [...piles2].filter(([, p]) => new Set(p).size > 1);
+  $("how-context").replaceChildren(
+    el("table", {},
+      el("tr", {}, el("th", { text: "Context" }), el("th", { text: "Piles" }),
+        el("th", { text: "Piles with only one choice (the chain has to copy the original)" })),
+      ...rows),
+    el("p", { text: branching.length
+      ? "With 2 tokens of context, these are the only pairs with a real choice:"
+      : "With 2 tokens of context, no pair in this text has more than one choice, so the chain can only copy it." }),
+    el("div", { class: "how-piles" }, ...branching.flatMap(([key, pile]) =>
+      [el("span", { class: "pkey mono", text: key }), el("div", {}, ...pile.map((t) => tileFor(t)))])));
+}
+
+$("how-text").value = HOW_EXAMPLE;
+$("how-text").addEventListener("input", debounce(howStart, 400));
+$("how-reset").addEventListener("click", () => { $("how-text").value = HOW_EXAMPLE; howStart(); });
+$("scan-play").addEventListener("click", scanPlay);
+$("scan-step").addEventListener("click", () => {
+  how.run++; $("scan-play").textContent = "Play the scan";
+  if (how.scanAt >= how.tokens.length) scanReset(); else scanStep();
+});
+$("scan-reset").addEventListener("click", scanReset);
+$("walk-play").addEventListener("click", walkPlay);
+$("walk-step").addEventListener("click", () => {
+  if ($("walk-play").textContent === "Pause") { how.run++; how.walkBusy = false; $("walk-play").textContent = "Play"; }
+  walkOne();
+});
+$("walk-reset").addEventListener("click", walkReset);
 
 // ---------- Python code panel ----------
 
@@ -1286,6 +1976,7 @@ function highlightCode(mark) {
 // ---------- Wiring ----------
 
 function selectTab(tab) {
+  if (state.tab === "how" && tab !== "how") { how.run++; $("scan-play").textContent = "Play the scan"; $("walk-play").textContent = "Play"; how.walkBusy = false; }
   state.tab = tab;
   for (const button of document.querySelectorAll("[role=tab]")) {
     button.setAttribute("aria-selected", button.dataset.tab === tab);
@@ -1293,6 +1984,7 @@ function selectTab(tab) {
   for (const panel of document.querySelectorAll(".tab-panel")) {
     panel.classList.toggle("active", panel.id === `panel-${tab}`);
   }
+  if (tab === "how" && !how.started) { how.started = true; howStart(); }  // after it's visible, so the diagram can measure itself
   refreshTab();
 }
 
@@ -1359,6 +2051,24 @@ $("upload-file").addEventListener("change", async (event) => {
     status.textContent = error.message;
   }
   event.target.value = "";
+});
+
+$("zip-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  cancelZip();
+  setZipReady(false);
+  const status = $("add-status");
+  status.textContent = `Opening ${file.name}…`;
+  try {
+    await openZip(file);
+    status.textContent = `Ready: type an artist's name to pull their songs from ${file.name}.`;
+    setZipReady(true);
+    $("add-name").focus();
+  } catch (error) {
+    status.textContent = error.message;
+    event.target.value = "";
+  }
 });
 
 $("add-form").addEventListener("submit", (event) => {
@@ -1455,9 +2165,11 @@ $("gen-form").addEventListener("submit", (event) => {
   event.preventDefault();
   if (!$("gen-btn").disabled) generateAll();
 });
-$("step-btn").addEventListener("click", () => step(650));
+$("step-btn").addEventListener("click", () => advance(false, 650));
+$("word-btn").addEventListener("click", () => advance(true, 650));
 $("play-btn").addEventListener("click", play);
 $("clear-btn").addEventListener("click", resetGenerate);
+$("copy-btn").addEventListener("click", copyOutput);
 
 (async function start() {
   try {
@@ -1466,8 +2178,8 @@ $("clear-btn").addEventListener("click", resetGenerate);
     $("upload-note").textContent = MODE === "web"
       ? "Your file stays in this browser. It isn't uploaded anywhere."
       : "It stays in the app until you restart it.";
-    $("add-form").hidden = MODE === "web";
-    $("extract-off").hidden = MODE !== "web";
+    $("zip-pick").hidden = MODE !== "web";
+    if (MODE === "web") setZipReady(false);
     if (MODE === "web") await startPython();
     const [{ words }, { code }] = await Promise.all([api("/api/filter"), api("/api/code")]);
     exactBlock = new Set(words.filter((w) => !w.includes("*")));
