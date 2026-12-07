@@ -335,7 +335,8 @@ body.resizing { cursor: col-resize; user-select: none; }
         <label class="field" title="A token is a word, a punctuation mark, or a line break (⏎)">Tokens <input id="n" type="number" min="1" max="2000" value="60" style="width:84px"></label>
         <label class="field">Start with <input id="start" placeholder="random" size="14"></label>
         <button class="primary" id="gen-btn">Generate</button>
-        <button type="button" id="step-btn">Step</button>
+        <button type="button" id="step-btn" title="Go to the next of the four stages below, one at a time">Step</button>
+        <button type="button" id="word-btn" title="Run all four stages to add the next word">Add one word</button>
         <button type="button" id="play-btn">Play</button>
         <button type="button" id="clear-btn">Clear</button>
         <label class="field" title="Below 1: common tokens win more often. Above 1: the odds even out.">Temperature
@@ -354,7 +355,7 @@ body.resizing { cursor: col-resize; user-select: none; }
       </ol>
       <div id="step-panel" class="card">
         <div id="step-head">
-          <p id="step-title" class="hint">Press Step to watch one word get chosen.</p>
+          <p id="step-title" class="hint">Press Step to choose the next word one stage at a time, or Add one word to run all four stages.</p>
           <span class="order view-toggle" role="group" aria-label="How to show the following words">
             <button data-view="counts" aria-pressed="true">Counts</button><button data-view="pile" aria-pressed="false">Word pile</button>
           </span>
@@ -389,6 +390,7 @@ const state = {
   tab: "lyrics",
   view: "counts",    // "counts" or "pile"
   stage: null,       // which of the four generate stages is showing
+  pending: null,     // a word partway through the four stages: {result, current, next}
   lastStep: null,    // the word choice currently on screen
   pileStep: null,    // the step whose tiles are currently drawn
   pileTiles: [],
@@ -1170,6 +1172,7 @@ function setView(view) {
 function resetGenerate() {
   state.run++;
   state.playing = false;
+  state.pending = null;
   state.text = [];
   state.context = 0;
   state.newWord = false;
@@ -1179,7 +1182,7 @@ function resetGenerate() {
   clearBars();
   const title = $("step-title");
   title.className = "hint";
-  title.textContent = "Press Step to watch one word get chosen.";
+  title.textContent = "Press Step to choose the next word one stage at a time, or Add one word to run all four stages.";
   renderOutput();
   updateGenButtons();
 }
@@ -1187,6 +1190,9 @@ function resetGenerate() {
 function updateGenButtons() {
   $("play-btn").textContent = state.playing ? "Pause" : "Play";
   $("step-btn").disabled = state.playing || state.stepping;
+  $("word-btn").disabled = state.playing || state.stepping;
+  const next = state.pending ? STAGE_ORDER[state.pending.next] : "read";
+  $("step-btn").title = `Next: ${$("stages").querySelector(`[data-stage="${next}"]`).textContent}`;
   $("gen-btn").disabled = state.playing || state.stepping;
 }
 
@@ -1197,6 +1203,8 @@ function targetWords() {
 async function generateAll() {
   const run = ++state.run;
   state.playing = false;
+  state.pending = null;
+  state.stepping = false;
   showError("gen-error", "");
   setStage(null);
   clearBars();
@@ -1210,7 +1218,7 @@ async function generateAll() {
     state.newWord = false;
     const title = $("step-title");
     title.className = "hint";
-    title.textContent = `Generated ${text.length} tokens. Press Step to watch the next one get chosen.`;
+    title.textContent = `Generated ${text.length} tokens. Press Step or Add one word to see how the next one gets chosen.`;
     renderOutput();
   } catch (error) {
     showError("gen-error", error.message);
@@ -1218,7 +1226,86 @@ async function generateAll() {
   updateGenButtons();
 }
 
-async function step(pause) {
+// Choosing one word takes four stages. Python makes the random pick right
+// away (in /api/step); the page then shows the stages one at a time, so each
+// one can be matched with its line in the Python code.
+const STAGE_ORDER = ["read", "lookup", "pick", "append"];
+
+// Ask Python for the next word. Returns the word to walk through, or null when
+// there's nothing to walk through (the very first words, or a dead end).
+async function fetchNextWord() {
+  const result = await api("/api/step", {
+    ...settings(), tail: state.text.slice(-state.order), start: $("start").value,
+    view: state.view, temperature: state.temperature,
+  });
+
+  if (result.kind === "start") {
+    state.text = result.words;
+    state.context = result.words.length;
+    state.newWord = false;
+    setStage(null);
+    clearBars();
+    setStepTitle("Starting from: ", el("span", { class: "mono", text: clean(result.words.join(" ")) }));
+    renderOutput();
+    return null;
+  }
+
+  if (result.kind === "dead_end") {
+    setStage("lookup");
+    clearBars();
+    setStepTitle("Dead end: ", el("span", { class: "mono", text: clean(result.key) }),
+      " only appeared at the end of a song, so nothing follows it. Jumping to a random entry: ",
+      el("span", { class: "mono", text: clean(result.words.join(" ")) }));
+    state.text = state.text.concat(result.words);
+    state.context = result.words.length;
+    state.newWord = false;
+    renderOutput();
+    return null;
+  }
+
+  return { result, current: { ...result, picked: false, scanning: false }, next: 0 };
+}
+
+// Show the next stage of a word in progress. pause is how long animations take.
+async function showStage(word, pause, stale) {
+  const stage = STAGE_ORDER[word.next];
+  word.next++;
+  setStage(stage);
+
+  if (stage === "read") {
+    state.context = state.order;
+    state.newWord = false;
+    setStepTitle("Looking at the last ", String(state.order), state.order === 1 ? " token: " : " tokens: ",
+      el("span", { class: "mono", text: clean(word.result.key) }));
+    clearBars();
+    renderOutput();
+  } else if (stage === "lookup") {
+    state.lastStep = word.current;
+    await showFollowers();
+  } else if (stage === "pick") {
+    if (state.view === "pile") {
+      word.current.scanning = true;
+      setFollowersTitle(word.current);
+      await scanPile(pause, stale);
+      if (stale()) return;
+      word.current.scanning = false;
+    }
+    word.current.picked = true;
+    await showFollowers();
+  } else {
+    state.text = state.text.concat(word.result.word);
+    state.context = 0;
+    state.newWord = true;
+    renderOutput();
+    setStepTitle("Added ", el("span", { class: "mono", text: clean(word.result.word) }), " to the text.");
+    state.pending = null;
+  }
+}
+
+// allStages false: show just the next stage (the Step button).
+// allStages true: show every stage left for this word, pausing between them
+// (the Add one word button, and Play).
+async function advance(allStages, pause) {
   if (state.stepping) return;
   state.stepping = true;
   updateGenButtons();
@@ -1226,79 +1313,21 @@ async function step(pause) {
   const stale = () => run !== state.run;
   showError("gen-error", "");
   try {
-    const result = await api("/api/step", {
-      ...settings(), tail: state.text.slice(-state.order), start: $("start").value,
-      view: state.view, temperature: state.temperature,
-    });
-    if (stale()) return;
-
-    if (result.kind === "start") {
-      state.text = result.words;
-      state.context = result.words.length;
-      state.newWord = false;
-      setStage(null);
-      clearBars();
-      setStepTitle("Starting from: ", el("span", { class: "mono", text: clean(result.words.join(" ")) }));
-      renderOutput();
-      return;
+    if (!state.pending) {
+      state.pending = await fetchNextWord();
+      if (stale() || !state.pending) return;
     }
-
-    if (result.kind === "dead_end") {
-      setStage("lookup");
-      clearBars();
-      setStepTitle("Dead end: ", el("span", { class: "mono", text: clean(result.key) }),
-        " only appeared at the end of a song, so nothing follows it. Jumping to a random entry: ",
-        el("span", { class: "mono", text: clean(result.words.join(" ")) }));
-      state.text = state.text.concat(result.words);
-      state.context = result.words.length;
-      state.newWord = false;
-      renderOutput();
-      return;
-    }
-
-    // Stage 1: find the context words
-    state.context = state.order;
-    state.newWord = false;
-    setStage("read");
-    setStepTitle("Looking at the last ", String(state.order), state.order === 1 ? " token: " : " tokens: ",
-      el("span", { class: "mono", text: clean(result.key) }));
-    clearBars();
-    renderOutput();
-    await sleep(pause);
-    if (stale()) return;
-
-    // Stage 2: show what can follow
-    setStage("lookup");
-    const current = { ...result, picked: false, scanning: false };
-    state.lastStep = current;
-    await showFollowers();
-    await sleep(pause);
-    if (stale()) return;
-
-    // Stage 3: the random pick (which Python already made on the server)
-    setStage("pick");
-    if (state.view === "pile") {
-      current.scanning = true;
-      setFollowersTitle(current);
-      await scanPile(pause, stale);
+    const word = state.pending;
+    do {
+      await showStage(word, pause, stale);
       if (stale()) return;
-      current.scanning = false;
-    }
-    current.picked = true;
-    await showFollowers();
-    await sleep(pause);
-    if (stale()) return;
-
-    // Stage 4: add it to the text
-    setStage("append");
-    state.text = state.text.concat(result.word);
-    state.context = 0;
-    state.newWord = true;
-    renderOutput();
-    await sleep(pause / 2);
+      if (allStages) await sleep(state.pending ? pause : pause / 2);
+      if (stale()) return;
+    } while (allStages && state.pending === word);
   } catch (error) {
     if (!stale()) {
       state.playing = false;
+      state.pending = null;
       showError("gen-error", error.message);
     }
   } finally {
@@ -1319,7 +1348,7 @@ async function play() {
   state.playing = true;
   updateGenButtons();
   while (state.playing && run === state.run && state.text.length < targetWords()) {
-    await step(400);
+    await advance(true, 400);
     await sleep(0);
   }
   if (run === state.run) {
@@ -1566,7 +1595,8 @@ $("gen-form").addEventListener("submit", (event) => {
   event.preventDefault();
   if (!$("gen-btn").disabled) generateAll();
 });
-$("step-btn").addEventListener("click", () => step(650));
+$("step-btn").addEventListener("click", () => advance(false, 650));
+$("word-btn").addEventListener("click", () => advance(true, 650));
 $("play-btn").addEventListener("click", play);
 $("clear-btn").addEventListener("click", resetGenerate);
 
